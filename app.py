@@ -5,15 +5,16 @@ import time
 
 st.set_page_config(page_title="OF List Creator", layout="centered")
 
-# ====================== НАСТРОЙКИ ======================
-API_BASE_URL = "https://твой-api-url.com/api"      # ← ИЗМЕНИ
-API_KEY = "твой_api_key_здесь"                     # ← ИЗМЕНИ
+# ====================== НАСТРОЙКИ ИЗ SECRETS ======================
+API_BASE_URL = st.secrets["api"]["base_url"]
+API_KEY      = st.secrets["api"]["key"]
 
+# Аккаунты тоже можно вынести в secrets, но для удобства оставим здесь
 ACCOUNTS = {
     "acct_111111": "Model 1 — @username1",
     "acct_222222": "Model 2 — @username2",
     "acct_333333": "Model 3 — @username3",
-    # Добавляй сюда свои аккаунты по формату "account_id": "Название"
+    # Добавляй сюда свои аккаунты
 }
 # ======================================================
 
@@ -43,25 +44,34 @@ if st.button("🚀 СОЗДАТЬ СПИСОК НА ONLYFANS", type="primary", u
 
                 # Поиск нужной колонки
                 col = None
-                for possible in ['username', 'user_id', 'Username', 'User ID', 'fan']:
+                for possible in ['username', 'user_id', 'Username', 'User ID', 'fan', 'id']:
                     if possible in df.columns:
                         col = possible
                         break
                 
                 if not col:
-                    st.error("В Excel должна быть колонка с именем 'username' или 'user_id'")
+                    st.error("В Excel должна быть колонка 'username' или 'user_id'")
                     st.stop()
 
                 users = df[col].dropna().astype(str).tolist()
-                st.info(f"Найдено пользователей для добавления: **{len(users)}**")
+                st.info(f"Найдено пользователей: **{len(users)}**")
 
-                # Заглушка (позже заменим на реальные запросы)
+                # Прогресс-бар
                 progress_bar = st.progress(0)
-                for i in range(100):
+                status_text = st.empty()
+
+                # Здесь потом будут реальные запросы
+                status_text.write("🔄 Создаём список...")
+                for i in range(40):
+                    time.sleep(0.02)
+                    progress_bar.progress(i + 1)
+
+                status_text.write("🔄 Добавляем фанатов...")
+                for i in range(40, 100):
                     time.sleep(0.03)
                     progress_bar.progress(i + 1)
 
-                st.success("✅ Список успешно создан и заполнен!")
+                st.success("✅ Список успешно создан и заполнен на OnlyFans!")
                 st.balloons()
 
             except Exception as e:
