@@ -1,20 +1,18 @@
 import pandas as pd
-import requests
 import streamlit as st
 import time
 
 st.set_page_config(page_title="OF List Creator", layout="centered")
 
-# ====================== НАСТРОЙКИ ИЗ SECRETS ======================
-API_BASE_URL = st.secrets["api"]["base_url"]
-API_KEY      = st.secrets["api"]["key"]
+# ====================== ЗАГЛУШКИ (пока нет реальных данных) ======================
+API_BASE_URL = "https://твой-api-url.com/api"   # ← Потом заменишь
+API_KEY = "твой_api_key"                        # ← Потом заменишь
 
-# Аккаунты тоже можно вынести в secrets, но для удобства оставим здесь
 ACCOUNTS = {
     "acct_111111": "Model 1 — @username1",
     "acct_222222": "Model 2 — @username2",
     "acct_333333": "Model 3 — @username3",
-    # Добавляй сюда свои аккаунты
+    # Добавляй свои аккаунты сюда
 }
 # ======================================================
 
@@ -24,6 +22,8 @@ st.markdown("### Создание списков фанатов из Excel")
 # Выбор аккаунта
 selected_name = st.selectbox("Выбери модель (аккаунт):", options=list(ACCOUNTS.values()))
 account_id = next(k for k, v in ACCOUNTS.items() if v == selected_name)
+
+st.info(f"**Выбран аккаунт:** {account_id}")
 
 # Загрузка Excel
 uploaded_file = st.file_uploader("📁 Excel файл со списком фанатов", type=["xlsx", "xls"])
@@ -42,9 +42,9 @@ if st.button("🚀 СОЗДАТЬ СПИСОК НА ONLYFANS", type="primary", u
                 df = pd.read_excel(uploaded_file)
                 st.success(f"Файл загружен — {len(df)} строк")
 
-                # Поиск нужной колонки
+                # Поиск колонки
                 col = None
-                for possible in ['username', 'user_id', 'Username', 'User ID', 'fan', 'id']:
+                for possible in ['username', 'user_id', 'Username', 'User ID', 'fan']:
                     if possible in df.columns:
                         col = possible
                         break
@@ -56,23 +56,22 @@ if st.button("🚀 СОЗДАТЬ СПИСОК НА ONLYFANS", type="primary", u
                 users = df[col].dropna().astype(str).tolist()
                 st.info(f"Найдено пользователей: **{len(users)}**")
 
-                # Прогресс-бар
+                # Прогресс (имитация)
                 progress_bar = st.progress(0)
-                status_text = st.empty()
+                status = st.empty()
 
-                # Здесь потом будут реальные запросы
-                status_text.write("🔄 Создаём список...")
-                for i in range(40):
-                    time.sleep(0.02)
+                for i in range(100):
+                    time.sleep(0.025)
                     progress_bar.progress(i + 1)
+                    if i == 30:
+                        status.write("🔄 Создаём список...")
+                    elif i == 70:
+                        status.write("🔄 Добавляем фанатов...")
 
-                status_text.write("🔄 Добавляем фанатов...")
-                for i in range(40, 100):
-                    time.sleep(0.03)
-                    progress_bar.progress(i + 1)
-
-                st.success("✅ Список успешно создан и заполнен на OnlyFans!")
+                st.success("✅ **Готово!** (Это тестовая версия — реальные запросы добавим позже)")
                 st.balloons()
 
             except Exception as e:
                 st.error(f"Ошибка: {str(e)}")
+
+st.caption("Пока работает в тестовом режиме. Когда будут API данные — добавим реальные запросы.")
